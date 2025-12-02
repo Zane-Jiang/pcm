@@ -5463,7 +5463,6 @@ int convertUnknownToInt(size_t size, char* value)
 
 #endif
 
-
 uint64 PCM::getTickCount(uint64 multiplier, int32 core)
 {
     if (core == -1) core = socketRefCore[0];

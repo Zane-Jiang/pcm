@@ -1284,7 +1284,7 @@ void printNewLine(const CsvOutputType outputType) {
 
 void printRowBeginCSV(const std::string & EventName, const CoreCounterState & BeforeState, const CoreCounterState & AfterState, PCM* m)
 {
-    printDateForCSV(CsvOutputType::Data, separator);
+    printDateForCSV(CsvOutputType::Data, 0,0,separator);
     cout << EventName << separator << (1000ULL * getInvariantTSC(BeforeState, AfterState)) / m->getNominalFrequency() << separator << getInvariantTSC(BeforeState, AfterState);
 }
 
@@ -1967,7 +1967,7 @@ void print(const PCM::RawPMUConfigs& curPMUConfigs,
             vector<SocketCounterState>& BeforeSocketState, vector<SocketCounterState>& AfterSocketState,
             const CsvOutputType outputType)
 {
-    printDateForCSV(outputType, separator);
+    printDateForCSV(outputType, 0,0,separator);
     if (BeforeState.size() > 0 && AfterState.size() > 0)
     {
         choose(outputType,

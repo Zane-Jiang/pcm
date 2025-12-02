@@ -118,7 +118,7 @@ private:
 void PcmIioCsvBuilder::insertTimeStamp(vector<string> & out, CsvOutputType type)
 {
     std::string dateTime;
-    printDateForCSV(type, m_config.display.csv_delimiter, &dateTime);
+    printDateForCSV(type,0,0, m_config.display.csv_delimiter, &dateTime);
     // remove last delimiter
     dateTime.pop_back();
     out.insert(out.begin(), dateTime);

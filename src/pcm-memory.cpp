@@ -592,10 +592,10 @@ void display_bandwidth(PCM *m, memdata_t *md, const uint32 no_columns, const boo
 
 constexpr float CXLBWWrScalingFactor = 0.5;
 
-void display_bandwidth_csv(PCM *m, memdata_t *md, uint64 /*elapsedTime*/, const bool show_channel_output, const CsvOutputType outputType, const float CXL_Read_BW, const bool show_cxl_output)
+void display_bandwidth_csv(PCM *m, memdata_t *md, uint64 /*elapsedTime*/, const bool show_channel_output, const CsvOutputType outputType, const float CXL_Read_BW, const bool show_cxl_output,const uint64 start_rdt = 0,const uint64 end_rdt = 0)
 {
     const uint32 numSockets = m->getNumSockets();
-    printDateForCSV(outputType);
+    printDateForCSV(outputType,start_rdt,end_rdt);
 
     float sysReadDRAM = 0.0, sysWriteDRAM = 0.0, sysReadPMM = 0.0, sysWritePMM = 0.0;
 
@@ -911,7 +911,9 @@ void calculate_bandwidth(PCM *m,
     const bool show_channel_output,
     const bool print_update,
     const uint64 SPR_CHA_CXL_Count,
-    const bool show_cxl_output)
+    const bool show_cxl_output,
+    const uint64 start_rdt,
+    const uint64 end_rdt)
 {
     //const uint32 num_imc_channels = m->getMCChannelsPerSocket();
     //const uint32 num_edc_channels = m->getEDCChannelsPerSocket();
@@ -1168,7 +1170,7 @@ void calculate_bandwidth(PCM *m,
             display_bandwidth_csv(m, &md, elapsedTime, show_channel_output, Header2, CXL_Read_BW, show_cxl_output);
             csvheader = false;
         }
-        display_bandwidth_csv(m, &md, elapsedTime, show_channel_output, Data, CXL_Read_BW, show_cxl_output);
+        display_bandwidth_csv(m, &md, elapsedTime, show_channel_output, Data, CXL_Read_BW, show_cxl_output,start_rdt,end_rdt);
     }
     else
     {
@@ -1579,7 +1581,8 @@ int mainThrows(int argc, char * argv[])
     std::vector<ServerUncoreCounterState> BeforeState(m->getNumSockets());
     std::vector<ServerUncoreCounterState> AfterState(m->getNumSockets());
     uint64 BeforeTime = 0, AfterTime = 0;
-
+    uint64 Beforerdtsc = 0, Afterrdtsc= 0;
+    
     if ( (sysCmd != NULL) && (delay<=0.0) ) {
         // in case external command is provided in command line, and
         // delay either not provided (-1) or is zero
@@ -1624,6 +1627,7 @@ int mainThrows(int argc, char * argv[])
 
     mainLoop([&]()
     {
+        Beforerdtsc = RDTSC();
         if (enforceFlush || !csv) cout << flush;
 
         if (chaEventCollector.get())
@@ -1634,7 +1638,7 @@ int mainThrows(int argc, char * argv[])
         {
             calibratedSleep(delay, sysCmd, mainLoop, m);
         }
-
+        Afterrdtsc = RDTSC(); 
         AfterTime = m->getTickCount();
         readState(AfterState);
         if (chaEventCollector.get())
@@ -1652,9 +1656,9 @@ int mainThrows(int argc, char * argv[])
 
         if(rankA >= 0 || rankB >= 0)
           calculate_bandwidth_rank(m,BeforeState, AfterState, AfterTime - BeforeTime, csv, csvheader, no_columns, rankA, rankB);
-        else
+        else 
           calculate_bandwidth(m,BeforeState,AfterState,AfterTime-BeforeTime,csv,csvheader, no_columns, metrics,
-                show_channel_output, print_update, SPR_CHA_CXL_Event_Count, show_cxl_output);
+                show_channel_output, print_update, SPR_CHA_CXL_Event_Count, show_cxl_output,Beforerdtsc,Afterrdtsc);
 
         swap(BeforeTime, AfterTime);
         swap(BeforeState, AfterState);

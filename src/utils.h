@@ -405,7 +405,7 @@ inline void choose(const CsvOutputType outputType, H1 h1Func, H2 h2Func, D dataF
     }
 }
 
-inline void printDateForCSV(const CsvOutputType outputType, std::string separator = std::string(","), std::string * out = nullptr)
+inline void printDateForCSV(const CsvOutputType outputType, const uint64 start_rdt = 0,const uint64 end_rdt = 0,  std::string separator = std::string(","), std::string * out = nullptr)
 {
     std::ostringstream strstr;
     std::ostream & stdcout = out ? strstr : std::cout;
@@ -414,16 +414,18 @@ inline void printDateForCSV(const CsvOutputType outputType, std::string separato
             stdcout << separator << separator; // Time
         },
         [&separator, &stdcout]() {
-            stdcout << "Date" << separator << "Time" << separator;
+            stdcout << "RDT" << separator << "Time" << separator;
         },
-        [&separator, &stdcout]() {
+        [&separator, &stdcout,&start_rdt,&end_rdt]() {
             std::pair<tm, uint64> tt{ pcm_localtime() };
             stdcout.precision(3);
             char old_fill = stdcout.fill('0');
+
             stdcout <<
-                std::setw(4) <<  1900 + tt.first.tm_year << '-' <<
-                std::setw(2) << 1 + tt.first.tm_mon << '-' <<
-                std::setw(2) << tt.first.tm_mday << separator <<
+                // std::setw(4) <<  1900 + tt.first.tm_year << '-' <<
+                // std::setw(2) << 1 + tt.first.tm_mon << '-' <<
+                // std::setw(2) << tt.first.tm_mday << separator <<
+                start_rdt<<separator<<
                 std::setw(2) << tt.first.tm_hour << ':' <<
                 std::setw(2) << tt.first.tm_min << ':' <<
                 std::setw(2) << tt.first.tm_sec << '.' <<
